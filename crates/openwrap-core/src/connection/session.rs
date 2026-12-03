@@ -130,7 +130,6 @@ mod tests {
 
     #[test]
     fn session_id_default_is_non_nil() {
-        // Default() should produce a valid (non-nil) UUID, not the nil UUID
         let id = SessionId::default();
         assert_ne!(id.0, Uuid::nil());
     }

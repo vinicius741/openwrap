@@ -85,24 +85,6 @@ OpenWrap
    - `logging/` — Session-based file logging for debugging
    - `openvpn/` — Process launching via helper or direct
 
-### Key Traits (openwrap-core)
-
-```rust
-pub trait SecretStore: Send + Sync {
-    fn get_password(&self, profile_id: &ProfileId) -> Result<Option<StoredSecret>, AppError>;
-    fn set_password(&self, secret: StoredSecret) -> Result<(), AppError>;
-    fn delete_password(&self, profile_id: &ProfileId) -> Result<(), AppError>;
-}
-
-pub trait VpnBackend: Send + Sync {
-    fn connect(&self, request: ConnectRequest) -> Result<SpawnedSession, AppError>;
-    fn disconnect(&self, session_id: SessionId) -> Result<(), AppError>;
-    fn reconcile_dns(&self, request: ReconcileDnsRequest) -> Result<(), AppError>;
-}
-```
-
-These traits are defined in `crates/openwrap-core/src/lib.rs` and keep the Tauri layer testable.
-
 ## IPC Patterns
 
 ### Dev Server Configuration
@@ -129,32 +111,17 @@ Regression tests in `test/config-regression.mjs` guard all three of these constr
 
 Frontend calls commands via `invokeCommand<T>('command_name', { args })` defined in `ui/src/features/*/api.ts`.
 
-Available commands are registered in `src-tauri/src/lib.rs`:
-- `import_profile`, `list_profiles`, `get_profile`, `delete_profile`
-- `connect`, `disconnect`, `submit_credentials`, `get_connection_state`
-- `get_settings`, `update_settings`, `detect_openvpn`
-- `reveal_logs_folder`, `get_recent_sessions`, `cleanup_old_logs`
+Commands are registered in `src-tauri/src/lib.rs`.
 
 ### Events (Backend → Frontend)
 
-Backend emits events defined in `src-tauri/src/events.rs`:
-- `connection://state-changed` — Connection state updates
-- `connection://log-line` — Sanitized log entries
-- `connection://credentials-requested` — Credential prompt request
-- `connection://dns-observed` — DNS configuration changes
+Event names are the constants in `src-tauri/src/events.rs`.
 
 Frontend listens via `useConnectionEvents()` hook in `ui/src/features/connection/useConnectionEvents.ts`.
 
 ## Frontend State Management
 
-- **Zustand** (`ui/src/store/`) — Store split into focused slices and actions
-  - `appStore.ts` — Store assembly only
-  - `createAppStore.ts` — Store creation with all slices
-  - `slices/` — `profileSlice.ts`, `connectionSlice.ts`, `settingsSlice.ts`, `importSlice.ts`
-  - `actions/` — `loadInitial.ts`, `profileActions.ts`, `connectionActions.ts`
-  - `reducers/` — Event handlers for backend events
-- State is updated via store actions that call API functions
-- Events from backend directly update store via `setConnection`, `appendLog`, etc.
+- **Zustand** (`ui/src/store/`): slices in `slices/`, actions in `actions/`, backend event handlers in `reducers/`.
 
 ## Connection State Machine
 
@@ -188,28 +155,7 @@ OpenWrap stores application data under the base directory `~/Library/Application
 - **Session Logs** (`crates/openwrap-core/src/logging/`) — Connection debugging logs
 
 
-### Session Logs Structure
-
-```
-~/Library/Application Support/OpenWrap/
-└── logs/
-    ├── sessions/
-    │   └── 2024-01-15/
-    │       └── session-{uuid}/
-    │           ├── metadata.json    # Session info (profile, times, outcome)
-    │           ├── openvpn.log      # Raw OpenVPN output
-    │           ├── dns.log          # DNS observations and changes
-    │           └── core.log         # State transitions and events
-    └── last-failed-openvpn.log      # Most recent failure for UI display
-```
-
-Session logs are organized by date and include:
-- **metadata.json**: Profile name, start/end times, outcome (success/failed/cancelled)
-- **openvpn.log**: All stdout/stderr from OpenVPN process
-- **dns.log**: DNS configuration changes and resolver warnings
-- **core.log**: State machine transitions, PID info, exit codes
-
-Enable verbose logging in Settings for immediate flush (useful for debugging crashes).
+Session logs live under `logs/sessions/<date>/session-<uuid>/` (`metadata.json`, `openvpn.log`, `dns.log`, `core.log`); the latest failure is `logs/last-failed-openvpn.log`. Verbose logging in Settings flushes every line immediately.
 
 ## File Naming Conventions
 

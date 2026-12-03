@@ -179,7 +179,6 @@ mod windows_tests {
         let store = KeychainSecretStore::new();
         let profile_id = ProfileId::new();
 
-        // Deleting a non-existent entry is a no-op.
         store.delete_password(&profile_id).unwrap();
         assert!(store.get_password(&profile_id).unwrap().is_none());
 
@@ -199,7 +198,6 @@ mod windows_tests {
         assert!(loaded.pin.is_none());
         assert!(loaded.totp_secret.is_none());
 
-        // Overwrite existing entry.
         store
             .set_password(StoredSecret::username_only(
                 profile_id.clone(),
@@ -212,7 +210,6 @@ mod windows_tests {
             .expect("expected updated username");
         assert_eq!(updated.username, "bob@example.com");
 
-        // Cleanup removes the entry.
         store.delete_password(&profile_id).unwrap();
         assert!(store.get_password(&profile_id).unwrap().is_none());
     }
