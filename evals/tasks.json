@@ -1,0 +1,66 @@
+[
+  {
+    "id": "totp-retry-delay",
+    "prompt": "A PIN+TOTP profile loses its connection and OpenWrap retries. How is the retry delay computed, and what does it guarantee about the one-time password sent on the retry? Name the file and function.",
+    "require": [
+      ["credentials\\.rs"],
+      ["step"],
+      ["next (TOTP )?step|fresh|new (code|password)|already (seen|sent|used)|replay|stale|same code"]
+    ]
+  },
+  {
+    "id": "config-line-limits",
+    "prompt": "Why does OpenWrap reject imported config lines that contain control characters or exceed a length limit? Name the file, the limit, and the attack it prevents.",
+    "require": [
+      ["limits\\.rs"],
+      ["256"],
+      ["NUL|\\\\0|null byte|control char"],
+      ["plugin|hidden|smuggl|directive"]
+    ]
+  },
+  {
+    "id": "disconnect-during-start",
+    "prompt": "If the user clicks Disconnect while OpenVPN is still starting, how does the connect attempt avoid leaving an orphaned root OpenVPN process? Name the mechanism and the files involved.",
+    "require": [
+      ["connect\\.rs|state\\.rs"],
+      ["attempt|generation|cancel"],
+      ["stop|kill|terminat|disconnect"]
+    ]
+  },
+  {
+    "id": "reaper-without-runtime",
+    "prompt": "In the OpenVPN launchers' disconnect(), the child process is only reaped on a background task under some condition. What is the condition, and what failure does it prevent?",
+    "require": [
+      ["try_current|runtime"],
+      ["main thread|terminat|shutdown|quit|exit"],
+      ["panic|abort|SIGABRT"]
+    ]
+  },
+  {
+    "id": "default-backend",
+    "prompt": "Which VPN backend does OpenWrap use by default on macOS, and exactly how would a developer select the Packet Tunnel backend instead?",
+    "require": [
+      ["helper"],
+      ["OPENWRAP_VPN_BACKEND"],
+      ["packet-tunnel"]
+    ]
+  },
+  {
+    "id": "log-flush-triggers",
+    "prompt": "When does the session log BufferedWriter flush to disk? List every trigger and the numeric threshold, if any.",
+    "require": [
+      ["immediate|verbose"],
+      ["100"],
+      ["drop"]
+    ]
+  },
+  {
+    "id": "helper-authorization",
+    "prompt": "Who is allowed to use the setuid openwrap-helper, and how does the helper decide that? Include the fallback when no owner configuration exists.",
+    "require": [
+      ["owner file|HELPER_OWNER_FILE|owner"],
+      ["uid"],
+      ["/dev/console|console"]
+    ]
+  }
+]

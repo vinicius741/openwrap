@@ -37,8 +37,6 @@ impl AppPaths {
         self.logs_dir.join("sessions")
     }
 
-    /// Get the session log directory for a specific session.
-    /// Uses the provided datetime for the date folder to ensure consistency.
     pub fn session_log_dir_at(
         &self,
         session_id: &SessionId,
@@ -125,7 +123,6 @@ mod tests {
         let session_id = SessionId::new();
         let session_dir = paths.session_log_dir(&session_id);
 
-        // Should contain "logs/sessions/YYYY-MM-DD/session-{id}"
         assert!(session_dir.starts_with(paths.sessions_logs_dir()));
         assert!(session_dir.to_string_lossy().contains("session-"));
         assert!(session_dir
@@ -141,11 +138,9 @@ mod tests {
         let paths = AppPaths::new(temp_dir.path());
         let session_id = SessionId::new();
 
-        // Use a specific date to verify the path uses it
         let specific_time = Utc.with_ymd_and_hms(2024, 3, 15, 10, 30, 0).unwrap();
         let session_dir = paths.session_log_dir_at(&session_id, &specific_time);
 
-        // Should contain "logs/sessions/2024-03-15/session-{id}"
         assert!(session_dir.to_string_lossy().contains("2024-03-15"));
         assert!(session_dir
             .to_string_lossy()

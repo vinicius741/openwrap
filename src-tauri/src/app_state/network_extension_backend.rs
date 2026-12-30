@@ -216,10 +216,7 @@ fn complete_disconnect_if_registered(session_id: &str, timed_out: bool) {
     let _ = sender.send(BackendEvent::Exited(Some(0)));
 }
 
-/// Map a native bridge event into manager-facing backend events.
-///
-/// Returns `(events, terminal)` where `terminal` means the session registry
-/// entry should be removed after delivery.
+/// The `bool` is true when the session is over and its registry entry should be removed.
 fn map_bridge_event(event: i32, message: String) -> (Vec<BackendEvent>, bool) {
     match event {
         0 => (vec![BackendEvent::Stdout(message)], false),

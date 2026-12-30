@@ -36,10 +36,6 @@ pub struct ReconcileDnsRequest {
     pub runtime_root: PathBuf,
 }
 
-/// Events emitted by the VPN backend during process lifecycle.
-///
-/// `PartialEq` is derived to enable equality assertions in tests for
-/// serialization roundtrip verification.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum BackendEvent {
     Started(Option<u32>),

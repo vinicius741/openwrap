@@ -34,7 +34,6 @@ pub fn update_settings(
     };
     state.profile_repository().save_settings(&settings)?;
 
-    // Propagate verbose logging setting to connection manager
     state
         .connection_manager
         .set_verbose_logging(settings.verbose_logging);

@@ -255,11 +255,8 @@ mod tests {
     }
 
     #[test]
-    fn openvpn_detection_returns_valid_structure() {
-        // The function queries the filesystem, so we can only verify it returns
-        // a well-formed structure. Actual paths depend on system state.
+    fn selected_path_is_always_a_discovered_path() {
         let detection = detect_openvpn_binaries(None);
-        // selected_path should only be Some if there are discovered paths
         if detection.selected_path.is_some() {
             assert!(!detection.discovered_paths.is_empty());
             assert!(detection
@@ -269,10 +266,8 @@ mod tests {
     }
 
     #[test]
-    fn openvpn_detection_override_takes_precedence() {
-        // When override doesn't exist, it falls back to system paths
+    fn missing_override_path_is_not_discovered() {
         let detection = detect_openvpn_binaries(Some(PathBuf::from("/nonexistent/path/openvpn")));
-        // The override path won't be in discovered_paths since it doesn't exist
         assert!(!detection
             .discovered_paths
             .contains(&PathBuf::from("/nonexistent/path/openvpn")));
